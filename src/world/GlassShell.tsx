@@ -5,12 +5,13 @@ import MobileBakedCube from './MobileBakedCube'
 import DesktopProceduralCube from './DesktopProceduralCube'
 
 const GlassShell: React.FC = () => {
-  const isLowEnd = useExperience((state) => state.isLowEnd)
+  const useMobileCube = useExperience((state) => state.isLowEnd)
   const shellRef = useRef<Mesh>(null)
 
-  // Render the heavily optimized static cube for Mobile, 
-  // and the complex WebGL shader for Desktop.
-  if (isLowEnd) {
+  // Renderer quality follows measured GPU capability, never the CSS breakpoint.
+  // Capable phones can therefore use the exact procedural desktop cube while
+  // the Canvas still keeps its mobile DPR and feature limits.
+  if (useMobileCube) {
     return <MobileBakedCube />
   }
 

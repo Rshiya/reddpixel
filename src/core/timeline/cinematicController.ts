@@ -1,177 +1,61 @@
-import gsap from 'gsap'
 import { useExperience, MODES } from '../../stores/useExperience'
 import { worldState } from '../../world/worldState'
+import { introComposition, INTRO_ROTATION } from '../../world/introComposition'
+import { aboutComposition } from '../../world/aboutComposition'
 
-export const FIRST_INTERIOR_PHASE = 1;
-export const MAX_PHASE = 3;
-
-const getCameraPositions = (isMobile: boolean) => [
-  { z: isMobile ? 18.0 : 14.0, y: isMobile ? 1.5 : 1.5, targetX: 0, targetY: 0, targetZ: 0 }, 
-  
-  // THE FIX: Phase 1 is perfectly centered! No drifting!
-  { z: isMobile ? 9.0 : 4.5,   y: isMobile ? 1.5 : 0.5, targetX: 0, targetY: 0, targetZ: 0 }, 
-  
-  { z: -4.0, y: 0.0, targetX: 0, targetY: 0, targetZ: -20.0 }, 
-  { z: -8.0, y: 0.0, targetX: 0, targetY: 0, targetZ: -20.0 }  
-]
-const animateCameraToPhase = (phaseIndex: number) => {
-  const state = useExperience.getState()
-  const positions = getCameraPositions(state.isMobile)
-  const target = positions[phaseIndex] || positions[0]
-  
-  gsap.killTweensOf(worldState, "cameraZ,cameraY,targetX,targetY,targetZ")
-  gsap.to(worldState, {
-    cameraZ: target.z, cameraY: target.y, 
-    targetX: target.targetX, targetY: target.targetY, targetZ: target.targetZ, 
-    duration: 1.2, ease: 'power3.inOut'
-  })
+type Pose = typeof worldState
+const smooth = (n: number) => n * n * (3 - 2 * n)
+const outside = { ...INTRO_ROTATION, cubeX: 0, particleRush: 0, aboutFocus: 0 }
+function path(mobile: boolean): Pose[] {
+  const intro = { ...outside, ...introComposition(mobile) }
+  const center = { ...intro, cameraY: mobile ? 1.1 : .7, cameraZ: mobile ? 6.6 : 4.4, targetX: 0, targetY: 0 }
+  const work = { ...outside, cameraX: 0, cameraY: 0, cameraZ: -4, targetX: 0, targetY: 0, targetZ: -20 }
+  return [
+    intro,
+    { ...intro, cameraX: -1.15, targetX: 0, targetY: .1, cubeRotY: -.19, cubeRotX: .14, particleRush: .85 },
+    { ...outside, ...aboutComposition(mobile), aboutFocus: 1 },
+    { ...center, cubeRotY: -1.48, particleRush: .5 },
+    work, { ...work, cameraZ: -8 },
+  ]
 }
+const desktop = path(false)
+const phone = path(true)
+const keys = Object.keys(worldState) as (keyof Pose)[]
+let navigate: ((index: number) => void) | undefined
+let refresh: (() => void) | undefined
 
-export const goDeeper = (): void => {
+export function connectScroll(go: typeof navigate, sync: typeof refresh) {
+  navigate = go
+  refresh = sync
+  return () => { navigate = undefined; refresh = undefined }
+}
+export const syncCameraToLayout = () => {
+  if (refresh) refresh()
+  else Object.assign(worldState, introComposition(useExperience.getState().isMobile))
+}
+export function jumpToPhase(index: number) {
+  if (Number.isInteger(index) && index >= 0 && index <= 3) navigate?.(index)
+}
+export const goDeeper = () => jumpToPhase(useExperience.getState().currentPhase + 1)
+
+// A single reversible playhead. No clock or competing tweens on a direction change.
+export function seekJourney(position: number) {
   const state = useExperience.getState()
-  if (state.isTransitioning) return
-
-  // THE FIX: The Blackout Loop from Phase 3 back to Phase 0!
-  if (state.currentPhase >= MAX_PHASE) {
-    state.setIsTransitioning(true)
-    
-    // Summon the magical darkness
-    const blackout = document.createElement('div')
-    blackout.id = 'blackout-screen'
-    Object.assign(blackout.style, {
-      position: 'fixed', inset: '0', backgroundColor: '#020000', zIndex: '99999', opacity: '0', pointerEvents: 'all'
-    })
-    document.body.appendChild(blackout)
-
-    // 1. Fade to black
-    gsap.to(blackout, {
-      opacity: 1, duration: 1.0, ease: 'power2.inOut',
-      onComplete: () => {
-        // 2. Under the hood reset (Teleport instantly!)
-        if (state.mode === MODES.EXPLORE) exitExploreMode();
-        state.setPhase(0)
-        
-        const positions = getCameraPositions(state.isMobile)
-        const target = positions[0]
-        
-        gsap.killTweensOf(worldState)
-        worldState.cameraZ = target.z
-        worldState.cameraY = target.y
-        worldState.targetX = target.targetX
-        worldState.targetY = target.targetY
-        worldState.targetZ = target.targetZ
-        worldState.cubeRotX = 0
-        worldState.cubeRotY = 0
-        worldState.cubeRotZ = 0
-
-        // 3. Fade back to reality
-        gsap.to(blackout, {
-          opacity: 0, duration: 1.2, delay: 0.3, ease: 'power2.inOut',
-          onComplete: () => {
-            blackout.remove()
-            state.setIsTransitioning(false)
-          }
-        })
-      }
-    })
-    return
+  const poses = state.isMobile ? phone : desktop
+  const p = Math.min(3, Math.max(0, position))
+  const phase = p < .69 ? 0 : p < 1.45 ? 1 : p < 2.62 ? 2 : 3
+  const still = state.reducedMotion
+  const t = still ? phase : p
+  const segment = t < .32 ? 0 : t < 1 ? 1 : t < 1.44 ? 2 : t < 2 ? 3 : 4
+  const stops = [0, .32, 1, 1.44, 2, 3]
+  const mix = smooth((t - stops[segment]) / (stops[segment + 1] - stops[segment]))
+  const a = poses[segment], b = poses[segment + 1]
+  for (const key of keys) worldState[key] = a[key] + (b[key] - a[key]) * mix
+  const reading = phase === 1 ? t <= 1.12 : phase === 2 ? t >= 1.86 : phase === 3
+  const mode = reading ? MODES.EXPLORE : t < .29 ? MODES.LANDING : MODES.TRAVERSAL
+  const moving = mode === MODES.TRAVERSAL
+  if (state.currentPhase !== phase || state.mode !== mode || state.isTransitioning !== moving) {
+    useExperience.setState({ currentPhase: phase, mode, isTransitioning: moving })
   }
-
-  // Normal Traversal Logic
-  state.setIsTransitioning(true)
-  if (state.mode === MODES.EXPLORE) exitExploreMode();
-
-  const nextPhase = state.currentPhase + 1
-  state.setPhase(nextPhase)
-  animateCameraToPhase(nextPhase)
-  
-  setTimeout(() => {
-    state.setIsTransitioning(false)
-    if (nextPhase >= 1) enterExploreMode(); 
-  }, 1200)
+  return phase
 }
-
-export const goBack = (): void => {
-  const state = useExperience.getState()
-  if (state.isTransitioning || state.currentPhase <= 0) return
-
-  state.setIsTransitioning(true)
-  if (state.mode === MODES.EXPLORE) exitExploreMode();
-
-  const prevPhase = state.currentPhase - 1
-  state.setPhase(prevPhase)
-  animateCameraToPhase(prevPhase)
-  
-  setTimeout(() => {
-    state.setIsTransitioning(false)
-    if (prevPhase >= 1) enterExploreMode(); 
-  }, 1200)
-}
-
-export const jumpToPhase = (targetPhase: number): void => {
-  const state = useExperience.getState()
-  if (state.isTransitioning || targetPhase === state.currentPhase) return
-
-  state.setIsTransitioning(true)
-  if (state.mode === MODES.EXPLORE) exitExploreMode();
-
-  state.setPhase(targetPhase)
-  animateCameraToPhase(targetPhase)
-  
-  setTimeout(() => {
-    state.setIsTransitioning(false)
-    if (targetPhase >= 1) enterExploreMode(); 
-  }, 1200)
-}
-
-export const enterExploreMode = (): void => {
-  const state = useExperience.getState()
-  state.setMode(MODES.EXPLORE)
-  
-  if (state.currentPhase === 1) {
-    const randomSpinX = (Math.random() > 0.5 ? 0.5 : -0.5) * (Math.PI * 0.25 + Math.random() * Math.PI);
-    const randomSpinY = (Math.random() > 0.5 ? 0.5 : -0.5) * (Math.PI * 0.25 + Math.random() * Math.PI);
-
-    const targetX = state.isMobile ? 0 : 1.5;
-    const targetY = state.isMobile ? 1.5 : 0; 
-
-    gsap.to(worldState, { 
-        targetX: targetX, targetY: targetY, 
-        cubeRotX: randomSpinX, cubeRotY: randomSpinY, cubeRotZ: (Math.random() - 0.5) * Math.PI * 0.5,
-        duration: 1.5, ease: 'power3.inOut' 
-    })
-  }
-}
-
-export const exitExploreMode = (): void => {
-  const state = useExperience.getState()
-  state.setMode(MODES.TRAVERSAL)
-  
-  const positions = getCameraPositions(state.isMobile)
-  const baseTargetX = positions[state.currentPhase].targetX
-  const baseTargetY = positions[state.currentPhase].targetY
-
-  gsap.to(worldState, { 
-      targetX: baseTargetX, targetY: baseTargetY, 
-      cubeRotX: 0, cubeRotY: 0, cubeRotZ: 0,
-      duration: 1.0, ease: 'power3.inOut' 
-  })
-}
-
-export const destroyCinematicController = (): void => { gsap.killTweensOf(worldState) }
-
-// export const jumpToPhase = (targetPhase: number): void => {
-//   const state = useExperience.getState()
-//   if (state.isTransitioning || targetPhase === state.currentPhase) return
-
-//   state.setIsTransitioning(true)
-//   if (state.mode === MODES.EXPLORE) exitExploreMode();
-
-//   state.setPhase(targetPhase)
-//   animateCameraToPhase(targetPhase)
-  
-//   setTimeout(() => {
-//     state.setIsTransitioning(false)
-//     if (targetPhase >= 1) enterExploreMode(); 
-//   }, 1200)
-// }

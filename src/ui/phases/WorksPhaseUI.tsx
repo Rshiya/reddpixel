@@ -1,485 +1,178 @@
-import React, { useRef, useState, useEffect } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { useExperience, MODES } from '../../stores/useExperience'
+import { type Project, SHOWCASES, VISUAL_SECTIONS, type MediaItem } from '../../content/portfolio'
+import { workCollections, type CmsWork } from '../../content/cms'
+import Signature from '../art/Signature'
+import MediaCarousel from '../work/MediaCarousel'
+import ProjectShowcase from '../work/ProjectShowcase'
+import VisualShowcase from '../work/VisualShowcase'
+import LineIcon from '../art/LineIcon'
+import { galleryImage, allowGalleryWarmup, prepareGalleryPreview } from '../work/galleryImages'
 
-type MediaType = 'image' | 'video';
+import { GIRIH_PATH } from '../../content/ornament'
 
-interface MediaItem {
-  type: MediaType;
-  src: string;
+function BranchArt({ category }: { category: string }) {
+  if (category === 'web') return <span className="branch-browser"><i /><i /><i /><b /><b /><b /></span>
+  return <span className={`branch-drawing drawing-${category}`}><svg viewBox="0 0 180 160" fill="none">
+    {category === 'vfx' ? <><path className="drawing-orbit" d={GIRIH_PATH} transform="translate(40 30)" /><path d="M90 34 138 60v54l-48 28-48-28V60Z M42 60l48 28 48-28 M90 88v54 M90 34v54" /><path className="drawing-accent" d="m90 58 25 14v28l-25 14-25-14V72Z" /></> : <><path d="M24 30h132v104H24Z M34 45h32v24H34Z M114 45h32v24h-32Z M46 69v22h34v27 M130 69v22H98v27 M80 52h18v17H80Z M89 69v49" /><path className="drawing-accent" d="M41 118h17v7H41Z M80 118h18v7H80Z M121 118h17v7h-17Z M40 56h20 M120 56h20 M86 59h6" /><path d="M12 18h18 M12 18v18 M168 18h-18 M168 18v18 M12 146h18 M12 146v-18 M168 146h-18 M168 146v-18" /></>}
+  </svg></span>
 }
 
-interface Project {
-  subId: string;
-  name: string;
-  desc: string;
-  cover: string;
-  gallery: MediaItem[]; 
-  hasLink: boolean;
-  link?: string;
+function ProjectStream({ projects, visual }: { projects: Project[]; visual: boolean }) {
+  return <div className="project-stream">{projects.map((project, index) =>
+    <ProjectSpread key={project.subId} project={project} index={index} visual={visual} />
+  )}</div>
 }
 
-interface ShowcaseCategory {
-  id: string;
-  title: string;
-  subtitle: string;
-  colorHex: string;
-  bgPattern: string;
-  projects: Project[];
-}
-
-const SHOWCASES: ShowcaseCategory[] = [
-  {
-    id: 'web',
-    title: "DIGITAL REALMS",
-    subtitle: "Frontend & Web Architecture",
-    colorHex: "#dc2626",
-    bgPattern: "/images/persian-bg.jpg", 
-    projects: [
-      {
-        subId: 'alphatradezone',
-        name: "AlphaTradeZone",
-        desc: "A frontend SPA built with React and Tailwind. Engineered for scalable component architecture, exploring state management and zero-latency data visualization interfaces.",
-        cover: "/images/project1.jpg", 
-        gallery: [
-          { type: 'image', src: "/images/project1.jpg" },
-          { type: 'image', src: "/images/atz/2.jpg" },
-          { type: 'image', src: "/images/atz/3.jpg" },
-          { type: 'image', src: "/images/atz/4.jpg" }
-        ],
-        hasLink: true,
-        link: "https://rshiya.github.io/atz-land/" 
-      },
-      {
-        subId: 'Architect',
-        name: "3D Architect",
-        desc: "Immersive 3D portfolio for an architecture practice. Built with React, Three.js, GSAP for scroll-driven animations, and custom WebGL shaders to replace traditional scrolling with spatial exploration.",
-        cover: "/images/3Darchitect/1.jpg", 
-        gallery: [
-          { type: 'image', src: "/images/project2.jpg" },
-          { type: 'image', src: "/images/3Darchitect/3.jpg" },
-          { type: 'image', src: "/images/3Darchitect/4.jpg" },
-          { type: 'image', src: "/images/3Darchitect/5.jpg" }
-        ],
-        hasLink: true,
-        link: "https://r3dpixelstudio.github.io/itsaboutasal/"
-      }
-    ]
-  },
-  {
-    id: 'vfx',
-    title: "VISUAL ALCHEMY",
-    subtitle: "VFX & Procedural Generation",
-    colorHex: "#3b82f6", 
-    bgPattern: "", 
-    projects: [
-      {
-        subId: 'indiegame',
-        name: "Indie Protocol",
-        desc: "Personal puzzle game project built in Unity and Houdini. Focuses on procedural generation, tight render loops, and optimized draw calls. Core mechanics already built.",
-        cover: "/images/vfx/vfx-1.jpg", 
-        gallery: [
-          { type: 'image', src: "/images/vfx/Artboard2.jpg" },
-          { type: 'image', src: "/images/project3.jpg" }
-        ],
-        hasLink: false
-      },
-      {
-        subId: 'logomotion',
-        name: "Freelance VFX",
-        desc: "Digital content creation encompassing logomotion, architectural renders, and particle systems baked down for real-time web deployment and video presentation.",
-        cover: "/images/vfx/vfx-2.jpg", 
-        gallery: [
-          { type: 'image', src: "/images/project1.jpg" },
-          { type: 'video', src: "/videos/sample.mp4" } 
-        ],
-        hasLink: false
-      }
-    ]
-  },
-  {
-    id: 'kinetic',
-    title: "INFRASTRUCTURE",
-    subtitle: "Field & Hardware Engineering",
-    colorHex: "#f59e0b", 
-    bgPattern: "", 
-    projects: [
-      {
-        subId: 'networking',
-        name: "Network & RF Towers",
-        desc: "Deployment of passive network infrastructure and structured cabling. Hands-on configuration of MikroTik RouterOS equipment (routers, switches, dishes), including physical hardware troubleshooting directly on radio towers.",
-        cover: "/images/highVoltage and altitude/hva-1.jpg", 
-        gallery: [
-          { type: 'image', src: "/images/project3.jpg" },
-          { type: 'image', src: "/images/project1.jpg" }
-        ],
-        hasLink: false
-      },
-      {
-        subId: 'electrical',
-        name: "Electrical Systems",
-        desc: "Executed complex commercial and residential electrical installations. Focused on physical wire routing, circuit load management, and high-voltage system setup across luxury villas and commercial buildings.",
-        cover: "/images/highVoltage and altitude/hva-2.jpg", 
-        gallery: [
-          { type: 'image', src: "/images/project2.jpg" },
-          { type: 'image', src: "/images/project3.jpg" }
-        ],
-        hasLink: false
-      }
-    ]
-  }
-]
-
-const PersianNode = ({ colorHex, isActive }: { colorHex: string, isActive: boolean }) => {
-  const nodeRef = useRef<HTMLDivElement>(null)
-
-  useGSAP(() => {
-    if (isActive) {
-      gsap.to(nodeRef.current, { rotation: 360, duration: 6, repeat: -1, ease: "linear", overwrite: "auto" })
-    } else {
-      gsap.to(nodeRef.current, { rotation: 0, duration: 1, ease: "power3.out", overwrite: "auto" })
-    }
-  }, { dependencies: [isActive] })
-
-  return (
-    <div ref={nodeRef} className="relative flex items-center justify-center w-5 h-5 z-20 flex-shrink-0 pointer-events-none">
-      <div className="absolute inset-0 border transition-all duration-500" style={{ borderColor: colorHex, boxShadow: isActive ? `0 0 15px ${colorHex}` : 'none' }} />
-      <div className="absolute inset-1 rotate-45 transition-colors duration-500" style={{ backgroundColor: isActive ? '#fff' : colorHex }} />
-    </div>
-  )
-}
-
-const WorksPhaseUI: React.FC = () => {
-  const { currentPhase, mode, isMobile } = useExperience()
-  const isExplore = mode === MODES.EXPLORE && currentPhase === 2
-  
-  const containerRef = useRef<HTMLDivElement>(null)
-  const masterTl = useRef<gsap.core.Timeline | null>(null)
-  
-  const [activeCat, setActiveCat] = useState<string | null>(null)
-  const [activeProj, setActiveProj] = useState<string | null>(null)
-  const [expandedMedia, setExpandedMedia] = useState<MediaItem | null>(null)
-  const pendingProjTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
+function ProjectSpread({ project, index, visual }: { project: Project; index: number; visual: boolean }) {
+  const ref = useRef<HTMLElement>(null)
+  const [seen, setSeen] = useState(index === 0)
   useEffect(() => {
-    if (activeCat !== null || expandedMedia !== null) {
-      document.body.classList.add('hide-global-nav');
-    } else {
-      document.body.classList.remove('hide-global-nav');
-    }
-  }, [activeCat, expandedMedia]);
+    if (seen || !ref.current) return
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) setSeen(true)
+    }, { root: ref.current.closest('.collection-scroll'), rootMargin: '100px' })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [seen])
+  return <section ref={ref} className="project-spread" data-seen={seen}>
+    <div className="spread-title"><span>0{index + 1}</span><h3>{project.name}</h3></div>
+    {seen && (visual ? <VisualShowcase projects={[project]} active /> : <ProjectShowcase projects={[project]} active />)}
+  </section>
+}
 
+export default function WorksPhaseUI() {
+  const phase = useExperience((state) => state.currentPhase)
+  const mode = useExperience((state) => state.mode)
+  const reducedMotion = useExperience((state) => state.reducedMotion)
+
+  const [selected, setSelected] = useState<string | null>(null)
+  const active = !!selected || (phase === 2 && mode === MODES.EXPLORE)
+  const [visualCategory, setVisualCategory] = useState<'architecture' | 'creative'>('architecture')
+  const root = useRef<HTMLElement>(null)
+  const collectionHeading = useRef<HTMLHeadingElement>(null)
+  const restoreFrame = useRef<number | null>(null)
+  const [categories, setCategories] = useState(SHOWCASES)
+  const category = categories.find((item) => item.id === selected)
+  const projects = category?.projects.filter(project => category.id !== 'vfx' || (project.visualCategory ?? 'creative') === visualCategory) ?? []
   useEffect(() => {
-    return () => {
-      if (pendingProjTimer.current) clearTimeout(pendingProjTimer.current);
-    }
-  }, []);
-
-  useGSAP(() => {
-    gsap.set(containerRef.current, { autoAlpha: 0 })
-    
-    masterTl.current = gsap.timeline({ paused: true })
-      .to(containerRef.current, { autoAlpha: 1, duration: 0.3 })
-      .fromTo('.category-wrapper', 
-         { autoAlpha: 0, y: 50 }, 
-         { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out' },
-         "<0.1"
-      )
-  }, { scope: containerRef })
-
-  useEffect(() => {
-    if (!masterTl.current) return;
-    if (isExplore) {
-       masterTl.current.timeScale(1).play()
-    } else {
-       masterTl.current.timeScale(2).reverse().then(() => {
-          setActiveCat(null)
-          setActiveProj(null)
-          setExpandedMedia(null)
-       })
-    }
-  }, [isExplore])
-
-  useGSAP(() => {
-    if (!isExplore && !activeCat) return;
-
-    const t = gsap.timeline({ defaults: { ease: 'expo.inOut', overwrite: 'auto' } }) 
-    
-    SHOWCASES.forEach(cat => {
-      if (activeCat === cat.id) {
-        t.to(`.cat-${cat.id}`, { flex: 10, duration: 0.8 }, 0)
-        t.to(`.door-left-${cat.id}`, { xPercent: -30, autoAlpha: 0, duration: 0.6 }, 0)
-        t.to(`.door-right-${cat.id}`, { xPercent: 30, autoAlpha: 0, duration: 0.6 }, 0)
-        t.to(`.inner-projects-${cat.id}`, { autoAlpha: 1, duration: 0.6 }, 0.2)
-      } else if (activeCat !== null) {
-        t.to(`.cat-${cat.id}`, { flex: 0.001, autoAlpha: 0, duration: 0.6 }, 0)
-      } else {
-        t.to(`.cat-${cat.id}`, { flex: 1, autoAlpha: 1, duration: 0.8 }, 0)
-        t.to(`.door-left-${cat.id}`, { xPercent: 0, autoAlpha: 1, duration: 0.6 }, 0.2)
-        t.to(`.door-right-${cat.id}`, { xPercent: 0, autoAlpha: 1, duration: 0.6 }, 0.2)
-        t.to(`.inner-projects-${cat.id}`, { autoAlpha: 0, duration: 0.2 }, 0.6)
+    if ((phase !== 1 && phase !== 2) || !allowGalleryWarmup()) return
+    let cancelled = false
+    const covers = selected ? categories.find(item => item.id === selected)?.projects.map(project => project.cover) ?? [] : categories.flatMap(item => item.projects[0] ? [item.projects[0].cover] : [])
+    void (async () => {
+      for (const cover of covers) {
+        if (cancelled || !allowGalleryWarmup()) break
+        await prepareGalleryPreview(cover).catch(() => {})
       }
+    })()
+    return () => { cancelled = true }
+  }, [phase, selected, categories])
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/cms/work', { signal: controller.signal }).then(response => {
+      if (!response.ok) throw new Error('Work service unavailable')
+      return response.json() as Promise<{ items: CmsWork[] }>
+    }).then(result => { if (!controller.signal.aborted) setCategories(workCollections(result.items)) }).catch(() => { /* Repository-backed work stays available without the CMS. */ })
+    return () => controller.abort()
+  }, [])
+
+  useGSAP((_context, contextSafe) => {
+    if (!selected) return
+
+    const state = useExperience.getState()
+    state.setWorkCollection(true, true)
+    const opening = gsap.timeline({ onComplete: () => {
+      gsap.set(root.current!.querySelector('.collection-content'), { clearProps: 'transform' })
+      useExperience.getState().setWorkCollection(true)
+    } })
+      .fromTo('.collection-content', { y: 36, autoAlpha: 0, force3D: false }, { y: 0, autoAlpha: 1, force3D: false, duration: reducedMotion ? .01 : .32, ease: 'power2.out' })
+      .to('.collection-index', { scale: .97, duration: reducedMotion ? .01 : .32, ease: 'power2.out' }, 0)
+    let closing: gsap.core.Timeline | null = null
+    const close = contextSafe!(() => {
+      if (closing) return
+      root.current?.querySelectorAll('video').forEach(video => video.pause())
+      opening.kill()
+      useExperience.getState().setWorkCollection(true, true)
+      useExperience.getState().setSceneObscured(false)
+      closing = gsap.timeline({ onComplete: () => {
+        setSelected(null)
+        useExperience.getState().setWorkCollection(false)
+        if (restoreFrame.current !== null) cancelAnimationFrame(restoreFrame.current)
+        restoreFrame.current = requestAnimationFrame(() => {
+          root.current?.querySelector<HTMLButtonElement>(`[data-collection="${selected}"]`)?.focus({ preventScroll: true })
+          restoreFrame.current = null
+        })
+      } })
+        .to('.collection-content', { y: 24, autoAlpha: 0, force3D: false, duration: reducedMotion ? .01 : .23, ease: 'power2.out' })
+        .to('.collection-index', { scale: 1, duration: reducedMotion ? .01 : .23, ease: 'power2.out' }, 0)
     })
-  }, { scope: containerRef, dependencies: [activeCat, isMobile, isExplore] })
-
-  useGSAP(() => {
-    const t = gsap.timeline({ defaults: { ease: 'expo.inOut', overwrite: 'auto' } }) 
-    
-    SHOWCASES.forEach(cat => {
-      const isThisCatActive = activeCat === cat.id;
-
-      cat.projects.forEach((proj, idx) => {
-           const isThisProjActive = activeProj === proj.subId
-           
-           const diagonalClip = idx === 0 
-              ? 'polygon(0% 0%, 100% 0%, 0% 100%, 0% 100%)' 
-              : 'polygon(100% 0%, 100% 100%, 0% 100%, 100% 0%)';
-              
-           const fullClip = idx === 0 
-              ? 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)' 
-              : 'polygon(100% 0%, 100% 100%, 0% 100%, 0% 0%)';
-
-           const hiddenClip = idx === 0 
-              ? 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)' 
-              : 'polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%)';
-
-           if (isThisCatActive && isThisProjActive) {
-              t.to(`.proj-wrapper-${proj.subId}`, { clipPath: fullClip, duration: 0.8, zIndex: 30 }, 0)
-              t.to(`.proj-cover-${proj.subId}`, { height: '45%', duration: 0.8 }, 0)
-              t.to(`.proj-title-${proj.subId}`, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.3)
-              t.to(`.proj-details-${proj.subId}`, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.4)
-              t.to(`.diagonal-line-${cat.id}`, { autoAlpha: 0, duration: 0.4 }, 0)
-           } else if (isThisCatActive && activeProj !== null) {
-              t.to(`.proj-wrapper-${proj.subId}`, { clipPath: hiddenClip, duration: 0.8, zIndex: 10 }, 0)
-           } else {
-              t.to(`.proj-wrapper-${proj.subId}`, { clipPath: diagonalClip, duration: 0.8, zIndex: 20 }, 0)
-              t.to(`.proj-cover-${proj.subId}`, { height: '100%', duration: 0.8 }, 0)
-              t.to(`.proj-title-${proj.subId}`, { autoAlpha: 0, y: 20, duration: 0.3 }, 0)
-              t.to(`.proj-details-${proj.subId}`, { autoAlpha: 0, y: 20, duration: 0.3 }, 0)
-              t.to(`.diagonal-line-${cat.id}`, { autoAlpha: 1, duration: 0.6 }, 0.4)
-           }
-      })
+    const unsubscribe = useExperience.subscribe((next, previous) => {
+      if (next.workCloseRequest !== previous.workCloseRequest) close()
     })
-  }, { scope: containerRef, dependencies: [activeProj, activeCat, isMobile] })
+    return () => { unsubscribe(); opening.kill(); closing?.kill(); useExperience.getState().setWorkCollection(false) }
+  }, { scope: root, dependencies: [selected, reducedMotion], revertOnUpdate: true })
 
-  useGSAP(() => {
-    if (expandedMedia) {
-        gsap.to('.lightbox-modal', { autoAlpha: 1, pointerEvents: 'auto', scale: 1, duration: 0.4, ease: 'expo.out', overwrite: 'auto' })
-    } else {
-        gsap.to('.lightbox-modal', { autoAlpha: 0, pointerEvents: 'none', scale: 0.98, duration: 0.3, ease: 'power2.in', overwrite: 'auto' })
-    }
-  }, { scope: containerRef, dependencies: [expandedMedia] })
+  useEffect(() => {
+    useExperience.getState().setSceneObscured(!!selected)
+    return () => useExperience.getState().setSceneObscured(false)
+  }, [selected])
+  useEffect(() => {
+    if (!selected) return
+    const frame = requestAnimationFrame(() => collectionHeading.current?.focus({ preventScroll: true }))
+    return () => cancelAnimationFrame(frame)
+  }, [selected])
+  useEffect(() => () => {
+    if (restoreFrame.current !== null) cancelAnimationFrame(restoreFrame.current)
+  }, [])
 
-  const handleDoorClick = (catId: string, projId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (activeCat !== catId) {
-        setActiveCat(catId);
-        setActiveProj(null); 
-        if (pendingProjTimer.current) clearTimeout(pendingProjTimer.current);
-        
-        pendingProjTimer.current = setTimeout(() => {
-            setActiveProj(projId);
-        }, 800);
-    }
-  }
-
-  const handleCatHeaderClick = (catId: string) => {
-    if (pendingProjTimer.current) clearTimeout(pendingProjTimer.current);
-    if (activeCat !== catId) {
-       setActiveCat(catId)
-       setActiveProj(null)
-    }
-  }
-
-  const handleProjClick = (subId: string) => {
-    if (pendingProjTimer.current) clearTimeout(pendingProjTimer.current);
-    setActiveProj(activeProj === subId ? null : subId)
-  }
-
-  const handleShrinkCategory = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (pendingProjTimer.current) clearTimeout(pendingProjTimer.current);
-    setActiveCat(null);
-    setActiveProj(null);
-  }
-
-  return (
-    <div ref={containerRef} className="fixed inset-0 z-40 pointer-events-none flex items-center justify-center p-4 md:p-8 max-w-[1800px] mx-auto overflow-hidden">
-      
-      <div className="lightbox-modal invisible opacity-0 absolute inset-0 z-[100] flex items-center justify-center bg-[#050000]/90 backdrop-blur-2xl pointer-events-none" 
-           onClick={() => setExpandedMedia(null)}>
-        
-        <div className="absolute top-6 right-6 md:top-10 md:right-10 cursor-pointer group p-4 z-50" 
-             onClick={(e) => { e.stopPropagation(); setExpandedMedia(null); }}>
-            <div className="relative flex items-center justify-center w-8 h-8 md:w-12 md:h-12">
-                <div className="absolute inset-0 rotate-45 border border-white/30 group-hover:border-red-500 transition-colors duration-300" />
-                <div className="absolute inset-2 rotate-45 border border-white/20 group-hover:bg-red-500/20 transition-colors duration-300" />
-                <span className="text-white font-light text-xl relative z-10 group-hover:scale-110 transition-transform">✕</span>
-            </div>
-        </div>
-
-        {expandedMedia?.type === 'video' ? (
-             <video 
-                src={expandedMedia.src} 
-                controls autoPlay playsInline
-                className="max-w-[90%] max-h-[85%] object-contain shadow-[0_0_80px_rgba(0,0,0,0.8)] border border-white/10" 
-                onClick={(e) => e.stopPropagation()} 
-             />
-        ) : (
-             <img 
-                src={expandedMedia?.src || ''} 
-                alt="Expanded Architecture" 
-                className="max-w-[90%] max-h-[85%] object-contain shadow-[0_0_80px_rgba(0,0,0,0.8)] border border-white/10" 
-             />
-        )}
-      </div>
-
-      <div className={`w-full h-[90vh] md:h-[85vh] flex ${isMobile ? 'flex-col gap-2' : 'flex-row gap-4'} justify-center items-stretch`}>
-         
-         {SHOWCASES.map((cat) => (
-            <div key={cat.id} 
-                 className={`category-wrapper cat-${cat.id} flex-1 flex flex-col relative overflow-hidden pointer-events-none border border-white/10 bg-[#080808]/90 backdrop-blur-lg`}>
-               
-               {cat.bgPattern && (
-                  <div className="absolute inset-0 z-0 opacity-[0.05] pointer-events-none mix-blend-screen"
-                       style={{ backgroundImage: `url(${cat.bgPattern})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-               )}
-
-               <div className={`cat-header-${cat.id} flex items-center gap-4 p-5 cursor-pointer border-b border-white/10 relative z-40 pointer-events-auto hover:bg-white/5 transition-colors duration-300`}
-                    onClick={() => handleCatHeaderClick(cat.id)}>
-                  
-                  <PersianNode colorHex={cat.colorHex} isActive={activeCat === cat.id} />
-                  
-                  <div className="flex-1">
-                     <h2 className="text-sm md:text-xl font-bold tracking-[0.3em] uppercase transition-colors duration-300" style={{ color: cat.colorHex }}>{cat.title}</h2>
-                     <p className="text-[9px] md:text-[10px] text-gray-300 tracking-[0.2em] uppercase mt-1">{cat.subtitle}</p>
-                  </div>
-                  
-                  {activeCat === cat.id && (
-                     <button 
-                        className="ml-auto flex items-center gap-2 md:gap-3 px-3 py-1.5 md:px-4 md:py-2 border border-white/30 hover:border-red-500 bg-black/30 hover:bg-red-500/10 transition-all duration-300 group/close"
-                        onClick={handleShrinkCategory}
-                     >
-                        <span className="hidden md:block text-[10px] md:text-xs font-bold tracking-[0.2em] text-white uppercase group-hover/close:text-red-400">Shrink</span>
-                        <div className="relative w-4 h-4 flex items-center justify-center">
-                           <div className="absolute inset-0 border border-white/50 rotate-45 group-hover/close:border-red-500 transition-colors" />
-                           <span className="text-white text-xs z-10 group-hover/close:text-red-400 transition-colors">✕</span>
-                        </div>
-                     </button>
-                  )}
-               </div>
-
-               <div className="absolute inset-0 top-[70px] z-20 pointer-events-none overflow-hidden">
-                  <div className={`door-left-${cat.id} absolute inset-0 z-0 bg-[#050505] pointer-events-auto cursor-pointer group`} 
-                       style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}
-                       onClick={(e) => handleDoorClick(cat.id, cat.projects[0].subId, e)}>
-                     <img src={cat.projects[0].cover} alt="preview 1" className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105" />
-                     <div className="absolute inset-0 bg-gradient-to-br from-black/70 to-transparent opacity-100 group-hover:opacity-40 transition-opacity duration-700" />
-                  </div>
-                  
-                  <div className={`door-right-${cat.id} absolute inset-0 z-0 bg-[#050505] pointer-events-auto cursor-pointer group`} 
-                       style={{ clipPath: 'polygon(100% 100%, 100% 0, 0 100%)' }}
-                       onClick={(e) => handleDoorClick(cat.id, cat.projects[1].subId, e)}>
-                     <img src={cat.projects[1].cover} alt="preview 2" className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105" />
-                     <div className="absolute inset-0 bg-gradient-to-tl from-black/70 to-transparent opacity-100 group-hover:opacity-40 transition-opacity duration-700" />
-                  </div>
-                  
-                  <div className="absolute top-0 right-0 w-[141.4%] h-[1px] origin-top-right rotate-45 z-10" style={{ backgroundColor: `${cat.colorHex}60` }} />
-               </div>
-
-               <div className={`inner-projects-${cat.id} absolute inset-0 top-[70px] z-10 opacity-0 flex ${isMobile ? 'flex-col' : 'flex-row'} p-4 gap-4 pointer-events-auto`}>
-                  
-                  {cat.projects.map((proj, idx) => (
-                       <div key={proj.subId} 
-                            className={`proj-wrapper-${proj.subId} absolute inset-0 overflow-hidden group/proj bg-[#050505] ${activeProj === proj.subId ? 'cursor-auto' : 'cursor-pointer'}`}
-                            onClick={() => {
-                                if (activeProj !== proj.subId) {
-                                    handleProjClick(proj.subId);
-                                }
-                            }}
-                            style={{ clipPath: idx === 0 ? 'polygon(0% 0%, 100% 0%, 0% 100%, 0% 100%)' : 'polygon(100% 0%, 100% 100%, 0% 100%, 100% 0%)' }}>
-                           
-                           <div className={`proj-cover-${proj.subId} absolute top-0 left-0 w-full h-full overflow-hidden`}>
-                               <img src={proj.cover} alt={proj.name} className="w-full h-full object-cover opacity-60 group-hover/proj:opacity-100 transition-all duration-700 group-hover/proj:scale-105" />
-                               <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80 group-hover/proj:opacity-70 transition-opacity duration-700" />
-                               
-                               <div className={`proj-title-${proj.subId} absolute bottom-6 left-6 right-6 opacity-0 translate-y-5 pointer-events-none flex justify-between items-end z-10`}>
-                                   <h3 className="text-2xl md:text-4xl font-bold tracking-[0.3em] uppercase text-white drop-shadow-2xl">{proj.name}</h3>
-                                   
-                                   {activeProj === proj.subId && (
-                                       <button 
-                                           className="pointer-events-auto flex items-center justify-center w-10 h-10 border border-white/30 hover:border-red-500 bg-black/40 hover:bg-red-500/20 text-white transition-all duration-300 rounded-full"
-                                           onClick={handleShrinkCategory}
-                                       >
-                                           <span className="text-xl">✕</span>
-                                       </button>
-                                   )}
-                               </div>
-                           </div>
-
-                           <div className={`proj-details-${proj.subId} absolute bottom-0 left-0 w-full h-[55%] flex flex-col p-6 md:p-10 opacity-0 translate-y-5 cursor-auto border-t border-white/10 bg-black/80 backdrop-blur-md`} 
-                                onClick={(e) => e.stopPropagation()}>
-                               
-                               <p className="text-xs md:text-sm text-gray-200 font-light leading-relaxed mb-4 tracking-widest max-w-3xl flex-shrink-0">{proj.desc}</p>
-                               
-                               <div className="flex-1 flex gap-4 overflow-x-auto custom-scrollbar pb-2 pt-2 items-start min-h-[100px]">
-                                  {proj.gallery.map((media, i) => (
-                                     <div key={i} 
-                                          className="relative h-28 md:h-36 w-40 md:w-52 flex-shrink-0 overflow-hidden cursor-pointer group/img border border-white/20 bg-black"
-                                          onClick={(e) => { e.stopPropagation(); setExpandedMedia(media); }}>
-                                         
-                                         {media.type === 'video' ? (
-                                             <video src={media.src} muted playsInline preload="metadata" className="w-full h-full object-cover opacity-70 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                                         ) : (
-                                             <img src={media.src} alt="gallery" className="w-full h-full object-cover opacity-70 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                                         )}
-                                         
-                                         {media.type === 'video' ? (
-                                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                                                 <div className="w-10 h-10 border border-white/50 bg-black/40 backdrop-blur-md rounded-full flex items-center justify-center pl-1 group-hover/img:border-white group-hover/img:scale-110 transition-all duration-500 shadow-xl">
-                                                     <span className="text-white text-sm">▶</span>
-                                                 </div>
-                                             </div>
-                                         ) : (
-                                             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 bg-black/20 backdrop-blur-sm pointer-events-none">
-                                                 <span className="text-white text-2xl font-light drop-shadow-lg">⚲</span>
-                                             </div>
-                                         )}
-                                     </div>
-                                  ))}
-                               </div>
-
-                               {proj.hasLink && proj.link && (
-                                  <div className="mt-4 flex-shrink-0">
-                                     <button 
-                                         onClick={(e) => {
-                                             e.stopPropagation(); 
-                                             window.open(proj.link, '_blank', 'noopener,noreferrer');
-                                         }}
-                                         className="group relative flex items-center justify-between w-full md:w-auto px-6 py-4 border bg-black/30 overflow-hidden transition-all duration-500"
-                                         style={{ borderColor: `${cat.colorHex}60` }}>
-                                        
-                                        <div className="absolute inset-0 scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-500 ease-out" style={{ backgroundColor: cat.colorHex }} />
-                                        
-                                        <span className="relative z-10 text-xs md:text-sm font-bold tracking-[0.3em] uppercase text-white group-hover:text-white transition-colors duration-500 drop-shadow-md">
-                                           Launch Architecture
-                                        </span>
-                                        <span className="relative z-10 text-lg text-white group-hover:text-white group-hover:translate-x-2 transition-all duration-500 ml-6 drop-shadow-md">
-                                           ↗
-                                        </span>
-                                     </button>
-                                  </div>
-                               )}
-                           </div>
-                       </div>
-                   ))}
-               </div>
-            </div>
-         ))}
+  return <section ref={root} data-active={active} aria-label="Work collections" className="works-phase phase-panel" onKeyDown={event => { if (event.key === 'Escape' && selected) useExperience.getState().requestWorkClose() }}>
+    <div className="collection-index" aria-hidden={!!selected} inert={!!selected}>
+      <header className="works-heading"><Signature /><div><p className="eyebrow">REDDPIXEL / ARCHIVE</p><h2>Selected work</h2></div><span className="work-heading-line" aria-hidden="true" /></header>
+      <div className="collection-branches">
+        {categories.map((item, index) => <button key={item.id} type="button" data-collection={item.id} className={`collection-branch branch-${item.id}`} style={{ '--branch-color': item.colorHex } as CSSProperties} aria-label={`Explore ${item.title}`} onPointerEnter={() => { if (item.projects[0]) void prepareGalleryPreview(item.projects[0].cover, 'high').catch(() => {}) }} onFocus={() => { if (item.projects[0]) void prepareGalleryPreview(item.projects[0].cover, 'high').catch(() => {}) }} onClick={() => { useExperience.getState().setWorkCollection(true, true); setVisualCategory('architecture'); setSelected(item.id) }}>
+          <span className="branch-number" aria-hidden="true">0{index + 1} /</span>
+          {phase >= 1 && item.projects[0] && <img className="chapter-photo" alt="" src={galleryImage(item.projects[0].cover).preview ?? item.projects[0].cover} loading="lazy" />}
+          <span className="branch-art" aria-hidden="true"><BranchArt category={item.id} /></span>
+          <span className="branch-copy"><strong>{item.title}</strong><span>{item.subtitle}</span></span>
+          <span className="branch-enter" aria-hidden="true"><span>View {item.projects.length} {item.projects.length === 1 ? "project" : "projects"}</span><LineIcon name="arrow" /></span>
+        </button>)}
       </div>
     </div>
-  )
+    {category && <div className={`collection-content${category.id === 'web' ? ' collection-websites' : category.id === 'vfx' ? ' collection-visuals' : ''}`}>
+      <header className="collection-header"><div><p className="eyebrow">COLLECTION / {String(categories.findIndex(item => item.id === category.id) + 1).padStart(2, '0')}</p><h2 ref={collectionHeading} tabIndex={-1}>{category.title}</h2></div><button type="button" className="archive-back" aria-label="Close collection and return to all work" onClick={() => useExperience.getState().requestWorkClose()}><LineIcon name="close" /> All work</button></header>
+      <div className="collection-scroll" tabIndex={0} role="region" aria-label={`${category.title} projects`}>
+      {category.id === 'web' ? <ProjectStream projects={projects} visual={false} /> : <>
+      {category.id !== 'vfx' && <p className="collection-intro">Project by project. Installation films, timelapses and the details behind the finished space.</p>}
+      {category.id === 'vfx' && <div className="visual-filters" role="tablist" aria-label="Visual disciplines" onKeyDown={event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : visualCategory === 'architecture' ? 1 : 0
+        setVisualCategory(VISUAL_SECTIONS[next].id)
+        event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus()
+      }}>{VISUAL_SECTIONS.map(section => <button key={section.id} id={`visual-tab-${section.id}`} type="button" role="tab" aria-selected={visualCategory === section.id} aria-controls={`visual-panel-${section.id}`} tabIndex={visualCategory === section.id ? 0 : -1} onClick={() => setVisualCategory(section.id)}>{section.title}<span>{section.description}</span></button>)}</div>}
+      <div key={`${category.id}-${visualCategory}`} className={`collection-projects${category.id === 'kinetic' ? ' technical-projects' : ' visual-gallery-panel'}`} {...(category.id === 'vfx' ? { role: 'tabpanel', id: `visual-panel-${visualCategory}`, 'aria-labelledby': `visual-tab-${visualCategory}` } : {})}>
+      {category.id === 'vfx' && projects.length > 0 ? <ProjectStream projects={projects} visual /> : <div className="website-collection">
+        {projects.map((project, index) => <article key={project.subId} className={`website-entry${category.id === 'kinetic' ? ' technical-entry' : ''}`}>
+          <MediaCarousel label={`${project.name} gallery`} active={active} compact items={[...new Map((category.id === 'kinetic' && project.gallery.length ? project.gallery.map(media => media.type === 'video' ? { ...media, poster: media.poster || project.cover } : media) : [{ type: 'image', src: project.cover, alt: project.coverAlt }, ...project.gallery] as MediaItem[]).map(item => [item.src, item])).values()]} />
+          <div className="project-copy">{category.id === 'kinetic' && <span className="eyebrow">PROJECT FILM / {String(index + 1).padStart(2, '0')}</span>}<h3>{project.name}</h3><p>{project.desc}</p>{project.link && <a className="action-link project-visit" href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name} ${category.id === 'web' ? 'website' : 'project'}. Opens in a new tab.`}><span>{category.id === 'web' ? 'Visit website' : 'Visit project'}</span><LineIcon name="arrow" /></a>}</div>
+        </article>)}
+        {category.id === 'kinetic' && projects.length > 0 && <article className="technical-coming-soon" aria-labelledby="technical-coming-soon-title">
+          <div className="technical-coming-soon-art" aria-hidden="true"><BranchArt category="kinetic" /></div>
+          <div><p className="eyebrow">NEXT PROJECT / IN PREPARATION</p><h3 id="technical-coming-soon-title">Coming soon</h3><p>Another on-site project is taking shape. Its story and film will appear here.</p></div>
+        </article>}
+      </div>}
+      {!projects.length && <div className="work-preparing">
+        <div className="work-preparing-art" aria-hidden="true"><BranchArt category={category.id} /></div>
+        <p className="eyebrow">{category.id === 'kinetic' ? 'THREE PROJECT STORIES / IN PREPARATION' : 'ART & MOTION / NEXT CHAPTER'}</p>
+        <h3>{category.id === 'kinetic' ? 'Built on site. Told in film.' : 'New pieces are taking shape.'}</h3>
+        <p>{category.id === 'kinetic' ? 'Installation footage, timelapses and finished details are being edited into three project stories, starting with Emiru Cafe.' : 'Creative artwork, freelance pieces and films for social platforms will appear here as the collection is published.'}</p>
+        {category.id === 'kinetic' && <ol className="technical-story-outline"><li><span>01</span> The project</li><li><span>02</span> The installation</li><li><span>03</span> The finished details</li></ol>}
+      </div>}
+      </div>
+      </>}
+      </div>
+    </div>}
+  </section>
 }
-
-export default WorksPhaseUI

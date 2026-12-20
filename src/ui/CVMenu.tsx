@@ -1,0 +1,33 @@
+import { useEffect, useRef, useState } from 'react'
+
+import { CV_URL, CV_FILENAME } from '../content/resume'
+
+export default function CVMenu() {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setOpen(false); trigger.current?.focus() }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+  }, [open])
+
+  return <div ref={root} className="cv-menu">
+    <button ref={trigger} type="button" className="cv-trigger" aria-expanded={open} aria-controls="cv-options" onClick={() => setOpen(!open)}>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 2h7l4 4v12H5Z M12 2v5h4 M8 11h5 M8 14h5" /></svg>CV / PDF <span aria-hidden="true">{open ? '−' : '+'}</span>
+    </button>
+    {open && <div id="cv-options" className="cv-options">
+      <button className="cv-close" type="button" aria-label="Close CV options" onClick={() => { setOpen(false); trigger.current?.focus() }}>×</button>
+      <p>REDDPIXEL / CURRICULUM VITAE</p>
+      <a href={CV_URL} download={CV_FILENAME}>Download CV <span>↓</span></a><a href={CV_URL} target="_blank" rel="noopener noreferrer">View in browser <span>↗</span></a>
+    </div>}
+  </div>
+}

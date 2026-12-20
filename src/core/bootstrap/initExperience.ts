@@ -1,10 +1,13 @@
 import { useExperience, MODES } from '../../stores/useExperience'
+import { worldState } from '../../world/worldState'
+import { introComposition } from '../../world/introComposition'
 
 export const initExperience = (): void => {
-  // Force reset state on hard refresh to prevent stuck states
-  useExperience.getState().setPhase(0)
-  useExperience.getState().setMode(MODES.LANDING)
-  useExperience.getState().setIsTransitioning(false)
-  
-  console.log("SYS.ONLINE // Architecture Initialized")
+  const state = useExperience.getState()
+
+  state.setPhase(0)
+  state.setMode(MODES.LANDING)
+  state.setIsTransitioning(false)
+
+  Object.assign(worldState, introComposition(state.isMobile), { cubeX: 0, particleRush: 0, aboutFocus: 0 })
 }
