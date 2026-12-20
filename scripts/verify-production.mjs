@@ -24,7 +24,7 @@ assert.ok(!/portfolio-(head|content) -->/.test(html))
 const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
 assert.deepEqual(schema['@graph'].map((node) => node['@type']), ['Person', 'WebSite'])
 assert.equal(schema['@graph'][0].name, 'REDDPIXEL')
-for (const text of ['REDDPIXEL', 'I BUILD DIGITAL AND PHYSICAL SYSTEMS', 'AlphaTradeZone', '3D Architect', 'VFX Artist Webfolio', 'Jaryan', 'Hormozan Hospital', 'Architectural Presentations', 'Art &amp; Motion', 'Café Shariati', '5 YRS', '1 YRS', 'mailto:arashmohammadi9775@gmail.com']) assert.ok(html.includes(text), `Missing static content: ${text}`)
+for (const text of ['REDDPIXEL', 'I BUILD DIGITAL AND PHYSICAL SYSTEMS', 'AlphaTradeZone', '3D Architect', 'VFX Artist Webfolio', 'Jaryan', 'Hormozan Hospital', 'Architectural Presentations', 'Art &amp; Motion', 'Emiru Cafe', 'Feb 2020 – Present', 'A2 (self-assessed)', 'https://www.instagram.com/reddpixel/', '/cv/arash-mohammadi.pdf', 'mailto:arashmohammadi9775@gmail.com']) assert.ok(html.includes(text), `Missing static content: ${text}`)
 assert.match(html, /<details id="portfolio-view" open>/)
 for (const phase of ['intro', 'about', 'work', 'contact']) {
   assert.ok(!html.includes(`id="${phase}"`), `Static anchor collides with cinematic phase: ${phase}`)

@@ -79,7 +79,6 @@ const Experience: React.FC<{ onFailure: () => void }> = ({ onFailure }) => {
   const isCubeInteracting = useExperience((state) => state.isCubeInteracting)
   const isContentView = useExperience((state) => state.isContentView)
   const isSceneObscured = useExperience((state) => state.isSceneObscured)
-  const isTransitioning = useExperience((state) => state.isTransitioning)
   const [isVisible, setIsVisible] = React.useState(!document.hidden)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
@@ -101,9 +100,9 @@ const Experience: React.FC<{ onFailure: () => void }> = ({ onFailure }) => {
       <Canvas
         ref={canvasRef}
         fallback={<p>The 3D scene is unavailable. Open the portfolio text view to explore the work.</p>}
-        frameloop={isVisible && !isContentView && (!isCubeReady || isTransitioning || isSceneSettling || isCubeInteracting || (!isSceneObscured && ambientMotion)) ? 'always' : 'never'}
+        frameloop={isVisible && !isContentView && (!isCubeReady || isSceneSettling || isCubeInteracting || (!isSceneObscured && ambientMotion)) ? 'always' : 'never'}
         dpr={isLowEnd ? 1 : isMobile ? [1, 1.25] : [1, 1.5]}
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: 'pan-y pinch-zoom' }}
         gl={{
           antialias: !isLowEnd,
           alpha: true,

@@ -17,6 +17,9 @@ export function mergeStoredWorks(stored: CmsWork[], admin = false): CmsWork[] {
   for (const saved of stored) {
     if (retiredWorkIds.has(saved.id)) continue
     let work = saved
+    if (saved.id === 'cafe-shariati' && /^caf[ée] shariati$/i.test(saved.title.trim())) {
+      work = { ...saved, title: 'Emiru Cafe', media: saved.media.map(m => ({ ...m, alt: m.alt.replace(/^caf[ée] shariati/i, 'Emiru Cafe') })) }
+    }
     const source = merged.get(work.id)
     if (source && work.id === 'alphatradezone') {
       // Upgrade only the old bundled photographs; preserve owner copy, links and uploaded media.

@@ -190,8 +190,8 @@ const ContactPhaseUI: React.FC = () => {
 
       if (isExplore) {
         timelineRef.current.timeScale(reducedMotion ? 1000 : 1).play()
-      } else if (timelineRef.current.progress() > 0) {
-        timelineRef.current.timeScale(reducedMotion ? 1000 : 2).reverse()
+      } else {
+        timelineRef.current.pause(0)
       }
     },
     { scope: containerRef, dependencies: [isExplore, reducedMotion] },
@@ -337,5 +337,3 @@ const ContactPhaseUI: React.FC = () => {
 }
 
 export default ContactPhaseUI
-
-

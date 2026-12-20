@@ -13,6 +13,8 @@ assert.equal(technicalDrafts.length, 2)
 assert.ok(technicalDrafts.every(work => work.status === 'draft' && !validWork({ ...work, status: 'published' })), 'Unfinished technical projects must stay private')
 const cafe = mergeStoredWorks([]).find(work => work.id === 'cafe-shariati')!
 assert.ok(cafe && validWork(cafe) && cafe.status === 'published')
+assert.equal(cafe.title, 'Emiru Cafe')
+assert.equal(mergeStoredWorks([{ ...cafe, title: 'Café Shariati' }]).find(item => item.id === cafe.id)?.title, cafe.title)
 assert.equal(cafe.media[0].type, 'video')
 assert.match(cafe.media[0].src, /^\/media\/[a-f0-9-]{36}\.mp4$/)
 assert.ok(cafe.media[0].poster)

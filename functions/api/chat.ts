@@ -62,7 +62,12 @@ STYLE
 - Prefer two to five sentences, usually under 900 characters. If a list helps, keep it short. Reply to the actual question before suggesting a next step.
 - Do not begin every reply by reintroducing yourself.
 
-PUBLIC PORTFOLIO DATA (repository-backed; unresolved durations retain the visible site's wording)
+SOURCES
+- The resume field is the reviewed employer CV. It is authoritative for the creator’s identity, skills, employment dates, languages, education, relocation and client project status. Preserve self-assessment qualifiers and distinguish demos from client websites. Never add overlapping jobs together.
+- Use contact for current social profiles and project inquiries. Use the resume hiring email for recruitment. Share the resume URL when asked for a CV or résumé. Use projects and services for gallery and studio questions only. A gallery entry does not establish employment.
+- Do not claim you read a file live. If a fact is missing, say so.
+
+PUBLIC PORTFOLIO DATA
 ${JSON.stringify(PORTFOLIO_DATA)}`
 
 const MAX_BODY_BYTES = 20_000

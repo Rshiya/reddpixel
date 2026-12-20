@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { onRequestOptions, onRequestPost } from '../functions/api/chat.ts'
 import { EXPERIENCES, SHOWCASES } from '../src/content/portfolio.ts'
@@ -7,6 +9,7 @@ const env = { GROQ_API_KEY: 'test-only-key' }
 const createRequest = (body: unknown, origin = 'https://reddpixel.com', ip = 'test-client') => new Request('https://reddpixel.com/api/chat', {
   method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': ip }, body: JSON.stringify(body),
 })
+assert.equal(createHash('sha256').update(readFileSync('public/cv/arash-mohammadi.pdf')).digest('hex'), '2b2db3ab649f6bcfcb85699060d758bd1d11dffa64bb8f69c2b769d1b4cf0601', 'Review resume.ts against the new PDF before updating this digest')
 const originalFetch = globalThis.fetch
 let prompt = ''
 let sentHistory: { role: string; content: string }[] = []
@@ -48,6 +51,7 @@ try {
   const reply = await onRequestPost({ env, request: createRequest({ message: 'work?', history }) })
   assert.equal(reply.status, 200)
   assert.deepEqual(await reply.json(), { reply: 'Test portfolio reply.' })
+  for (const fact of ['A2 (self-assessed)', 'BarghClick', 'Work visa required', 'https://reddpixel.com/cv/arash-mohammadi.pdf', '@reddpixel', 'https://www.instagram.com/reddpixel/']) assert.ok(prompt.includes(fact), fact)
   for (const experience of EXPERIENCES) assert.ok(prompt.includes(JSON.stringify(experience)))
   for (const category of SHOWCASES) for (const project of category.projects) assert.ok(prompt.includes(project.name))
   assert.ok(!prompt.includes('3 years'))

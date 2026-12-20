@@ -1,5 +1,3 @@
-# CV PDF
+# Employer résumé
 
-Place your final PDF here as `arash-mohammadi.pdf`.
-
-The compact CV menu checks `/cv/arash-mohammadi.pdf`. When the file is served as `application/pdf`, it enables Download CV and View in browser. Until then both actions show as disabled with a PDF coming soon note. Rebuild and reload after adding the file.
+The portfolio serves arash-mohammadi.pdf for viewing and download. When replacing the PDF, review the public contact information and update the matching career facts in src/content/resume.ts. Update the SHA-256 digest in scripts/check-oracle.ts after review and run npm run test:oracle.

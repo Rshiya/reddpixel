@@ -48,7 +48,7 @@ Start with the website, then use social posts to help people discover the useful
 
 - [ ] Publish or advance one substantive article; every two weeks is fine. Explain a real decision and show your own evidence.
 - [ ] Check Search Console indexing issues and search queries. Improve a relevant existing page before creating a duplicate topic.
-- [ ] Share the specific article/project URL on Superintelliget or LinkedIn, with an original clip and context. Follow [PROMOTION.md](PROMOTION.md) for the broader schedule.
+- [ ] Share the specific article/project URL on reddpixel or LinkedIn, with an original clip and context. Follow [PROMOTION.md](PROMOTION.md) for the broader schedule.
 - [ ] Record useful inquiries and which page brought them. UTM links alone do not collect analytics.
 
 **Monthly**

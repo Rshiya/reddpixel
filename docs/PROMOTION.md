@@ -1,13 +1,13 @@
 # REDDPIXEL daily promotion checklist
 
-Goal: qualified conversations about creative digital work. The blog explains real builds; Superintelliget shows experiments and personality. Electrical media supports the technical identity, rather than advertising worldwide field services. Nothing has been posted or sent automatically.
+Goal: qualified conversations about creative digital work. The blog explains real builds; reddpixel shows experiments and personality. Electrical media supports the technical identity, rather than advertising worldwide field services. Nothing has been posted or sent automatically.
 
 ## Set up once
 
 - [ ] Review the first article at `/blog/portfolio-content-before-webgl/`, confirm public facts, then deploy.
-- [ ] Add `https://reddpixel.com/?utm_source=instagram&utm_medium=social&utm_campaign=profile#work` to @SUPERINTELLIGET's bio. Suggested line: “Creative coding & visual experiments. My work → REDDPIXEL.”
+- [ ] Add `https://reddpixel.com/?utm_source=instagram&utm_medium=social&utm_campaign=profile#work` to @reddpixel's bio. Suggested line: “Creative coding & visual experiments. My work → REDDPIXEL.”
 - [ ] Add the portfolio to LinkedIn's website/Featured section. Pin an original build explanation and a portfolio introduction.
-- [ ] Check the Instagram link on a phone: `https://www.instagram.com/superintelliget/`.
+- [ ] Check the Instagram link on a phone: `https://www.instagram.com/reddpixel/`.
 - [ ] When YouTube launches, add the exact channel URL to `PROFILE.youtube` and rebuild. Contact links then include it automatically.
 - [ ] Complete the Search Console and Bing checklist in SEO.md. Submit the generated sitemap containing the homepage, blog and first article.
 - [ ] Keep a private log: date, content URL, topic, channel, useful replies, qualified inquiries and follow-up date. Record when someone mentions a specific post.

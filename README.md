@@ -94,7 +94,7 @@ Keep local secrets in `.dev.vars` and production secrets in Cloudflare. Never co
 | [`src/content/portfolio.ts`](src/content/portfolio.ts) | Profile, expertise, contact destinations and starting work collections. |
 | [`src/content/journal.ts`](src/content/journal.ts) | Repository-backed articles. |
 | [`public/images/`](public/images/) | Static portfolio images and media; paths begin with `/images/` in the website. |
-| [`public/cv/`](public/cv/) | Add the owner-authored PDF as `arash-mohammadi.pdf` to enable CV viewing/downloading. |
+| [`public/cv/`](public/cv/) | Employer résumé for viewing and download. Keep `src/content/resume.ts` in sync when replacing it. |
 | [`src/world/introComposition.ts`](src/world/introComposition.ts) | Desktop and mobile intro camera composition. |
 | [`src/world/aboutComposition.ts`](src/world/aboutComposition.ts) | About camera pose and particle-source alignment bounds. |
 

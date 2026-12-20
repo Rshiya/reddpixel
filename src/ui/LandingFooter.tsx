@@ -13,8 +13,8 @@ export default function LandingFooter() {
     <span className="intro-rule" aria-hidden="true" />
     <button className="intro-explore" disabled={!visible} onClick={() => jumpToPhase(1)}>
       <span className="intro-signal" aria-hidden="true" />
-      <span>Follow the spark</span>
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+      <span>Scroll to explore</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6" /></svg>
     </button>
   </section>
 }

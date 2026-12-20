@@ -25,7 +25,7 @@ The content is reachable by real visitors as well as crawlers. There is no bot d
 
 ## Metadata and media
 
-Homepage metadata comes from `SEO` in shared data. Blog metadata comes from the article record. Person schema uses the real name, portfolio description and repository LinkedIn profile, plus the owner's supplied @SUPERINTELLIGET Instagram handle. YouTube remains null until its real channel exists. BlogPosting describes an actual readable article, not a fabricated case study.
+Homepage metadata comes from `SEO` in shared data. Blog metadata comes from the article record. Person schema uses the real name, portfolio description and repository LinkedIn profile, plus the owner's supplied @reddpixel Instagram handle. YouTube remains null until its real channel exists. BlogPosting describes an actual readable article, not a fabricated case study.
 
 Social previews use `public/images/social-preview.jpg`, a 1200 x 630 crop of existing VFX artwork. Original raster assets remain; optimized WebP variants and actual dimensions are recorded in `imageSizes.ts`. Media alternatives distinguish artwork from delivered screenshots/photos.
 

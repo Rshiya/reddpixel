@@ -1,3 +1,4 @@
+import { CV_URL, CV_FILENAME } from '../src/content/resume.ts'
 import { CERTIFICATES, CONTACT_LINKS, EXPERIENCES, LANGUAGES, PROFILE, SEO, SERVICES, SHOWCASES, SKILLS, VISUAL_SECTIONS, type Project } from '../src/content/portfolio'
 import { IMAGE_SIZES, thumbnail } from '../src/content/imageSizes'
 
@@ -61,15 +62,15 @@ export const renderPortfolio = (categories = SHOWCASES) => `<details id="portfol
       <p>${escape(PROFILE.availability)} ${escape(PROFILE.relocation)}</p>
       <h3>Capabilities</h3><ul>${SERVICES.map((service) => `<li>${escape(service)}</li>`).join('')}</ul>
       <h3>Skills</h3><ul class="portfolio-skills">${SKILLS.map((skill) => `<li>${escape(skill)}</li>`).join('')}</ul>
-      <h3>Experience</h3><ul>${EXPERIENCES.map((item) => `<li>${escape(item.title)} — ${escape(item.duration)} · ${escape(item.role)}</li>`).join('')}</ul>
+      <p><a href="${CV_URL}" download="${CV_FILENAME}">Download CV (PDF)</a></p><h3>Experience</h3><ul>${EXPERIENCES.map((item) => `<li>${escape(item.title)} — ${escape(item.duration)} · ${escape(item.role)}</li>`).join('')}</ul>
       <h3>Education & certificates</h3><ul>${CERTIFICATES.map((item) => `<li><a href="${escape(item.href)}">${escape(item.title)}</a> · ${escape(item.label)}</li>`).join('')}</ul>
       <h3>Languages</h3><p>${LANGUAGES.map((item) => `${escape(item.name)} · ${escape(item.level)}`).join(' / ')}</p>
       <small>${escape(PROFILE.mediaIdentity)} — technology, AI and creative experiments.</small>
-      ${PROFILE.instagram ? `<p><a href="${escape(PROFILE.instagram)}">SUPERINTELLIGET on Instagram</a></p>` : ''}
+      ${PROFILE.instagram ? `<p><a href="${escape(PROFILE.instagram)}">@${escape(PROFILE.mediaIdentity)} on Instagram</a></p>` : ''}
     </section>
     <section id="portfolio-work" aria-labelledby="portfolio-work-title">
       <h2 id="portfolio-work-title">Selected work</h2>
-      ${categories.map((category) => `<details class="portfolio-collection"><summary>${escape(category.title)}</summary><p>${escape(category.subtitle)}</p>${category.id === 'vfx' ? VISUAL_SECTIONS.map(section => `<h3>${escape(section.title)}</h3><div class="portfolio-projects">${category.projects.filter(project => (project.visualCategory ?? 'creative') === section.id).map(renderWorkProject).join('')}</div>${category.projects.some(project => (project.visualCategory ?? 'creative') === section.id) ? '' : '<p>Creative artwork and films are being prepared for this collection.</p>'}`).join('') : `<div class="portfolio-projects">${category.projects.map(renderWorkProject).join('')}${category.id === 'kinetic' && category.projects.length ? '<article><small>NEXT PROJECT / IN PREPARATION</small><h3>Coming soon</h3><p>Another on-site project is taking shape. Its story and film will appear here.</p></article>' : ''}</div>${category.id === 'kinetic' && !category.projects.length ? '<p>Three project films are in preparation, starting with Café Shariati. Installation footage, timelapses and finished details will be published project by project.</p>' : ''}`}</details>`).join('')}
+      ${categories.map((category) => `<details class="portfolio-collection"><summary>${escape(category.title)}</summary><p>${escape(category.subtitle)}</p>${category.id === 'vfx' ? VISUAL_SECTIONS.map(section => `<h3>${escape(section.title)}</h3><div class="portfolio-projects">${category.projects.filter(project => (project.visualCategory ?? 'creative') === section.id).map(renderWorkProject).join('')}</div>${category.projects.some(project => (project.visualCategory ?? 'creative') === section.id) ? '' : '<p>Creative artwork and films are being prepared for this collection.</p>'}`).join('') : `<div class="portfolio-projects">${category.projects.map(renderWorkProject).join('')}${category.id === 'kinetic' && category.projects.length ? '<article><small>NEXT PROJECT / IN PREPARATION</small><h3>Coming soon</h3><p>Another on-site project is taking shape. Its story and film will appear here.</p></article>' : ''}</div>${category.id === 'kinetic' && !category.projects.length ? '<p>Three project films are in preparation, starting with Emiru Cafe. Installation footage, timelapses and finished details will be published project by project.</p>' : ''}`}</details>`).join('')}
     </section>
     <section id="portfolio-contact" aria-labelledby="portfolio-contact-title">
       <h2 id="portfolio-contact-title">Start a project with REDDPIXEL</h2>

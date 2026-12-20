@@ -1,3 +1,6 @@
+import { CV_URL, RESUME } from './resume.ts'
+export { EXPERIENCES, LANGUAGES } from './resume.ts'
+
 // Public claims come from the existing visible portfolio. See docs/CONTENT-AUDIT.md
 // for unresolved differences; these are repository-backed claims, not independent verification.
 export interface MediaItem {
@@ -49,8 +52,8 @@ export const PROFILE = {
   introduction: 'Interactive websites, 3D web experiences and visual digital work, built with React, Three.js and WebGL.',
   availability: 'For remote projects worldwide, get in touch to discuss scope and timing.',
   relocation: 'Open to selected international full-time opportunities and relocation.',
-  mediaIdentity: 'SUPERINTELLIGET',
-  instagram: 'https://www.instagram.com/superintelliget/' as string | null,
+  mediaIdentity: 'reddpixel',
+  instagram: 'https://www.instagram.com/reddpixel/' as string | null,
   youtube: null as string | null,
   portrait: '/images/optimized/profile-640.webp',
   email: 'arashmohammadi9775@gmail.com',
@@ -58,18 +61,6 @@ export const PROFILE = {
   telegram: 'https://t.me/ReddPixel',
   pricing: 'Pricing depends on scope. Get in touch to discuss requirements, schedule and deliverables.',
 }
-
-export const EXPERIENCES = [
-  { title: 'Freelancer', duration: '5 YRS', role: 'React / WebGL / 3D / E-commerce' },
-  { title: 'Network Technician', duration: '1 YRS', role: 'MikroTik / RF / Passive' },
-  { title: 'Electrical Tech', duration: '1 YRS', role: 'Commercial / Residential' },
-]
-
-export const LANGUAGES = [
-  { name: 'PERSIAN', level: 'NATIVE', pct: 'w-full' },
-  { name: 'ENGLISH', level: 'C1 ADVANCED', pct: 'w-[90%]' },
-  { name: 'GERMAN', level: 'B1 INTERMEDIATE', pct: 'w-[50%]' },
-]
 
 export const SKILLS = ['React', 'Three.js', 'WebGL', 'TypeScript', 'Tailwind CSS', 'React Three Fiber', 'GSAP', 'MikroTik', 'Design & 3D', 'Hardware', 'RF systems']
 export const EXPERTISE = [
@@ -79,8 +70,8 @@ export const EXPERTISE = [
 ]
 export const SERVICES = ['Interactive websites and frontend applications', '3D web experiences', 'Architectural visualization', 'Logo motion and visual effects', 'Procedural digital work']
 export const CERTIFICATES = [
-  { title: "Bachelor's Degree in Information Technology", label: 'Jamshid Kashani University', href: 'https://jku.ac.ir/en/' },
-  { title: 'Foundational C# with Microsoft', label: 'Microsoft Learn', href: 'https://www.freecodecamp.org/certification/rshiya/foundational-c-sharp-with-microsoft' },
+  { title: "Bachelor’s in Computer Engineering – IT", label: 'Ghiasedin Jamshid Kashani University · July 2022', href: 'https://jku.ac.ir/en/' },
+  { title: 'Foundational C# with Microsoft', label: 'freeCodeCamp', href: 'https://www.freecodecamp.org/certification/rshiya/foundational-c-sharp-with-microsoft' },
   { title: 'Responsive Web Design', label: 'freecodecamp.org', href: 'https://www.freecodecamp.org/certification/rshiya/responsive-web-design' },
 ]
 
@@ -186,10 +177,10 @@ export const SHOWCASES: ShowcaseCategory[] = [
     id: 'kinetic', title: 'Technical work', subtitle: 'Project films & on-site installation stories', colorHex: '#f59e0b', bgPattern: '',
     projects: [
       {
-        subId: 'cafe-shariati', name: 'Café Shariati',
+        subId: 'cafe-shariati', name: 'Emiru Cafe',
         desc: 'On-site technical work at a café on Shariati Street. This project film follows the space from installation in progress to the finished café.',
         cover: '/images/work/cafe-shariati/cover-1280.webp', coverAlt: 'Finished café on Shariati Street with a leafy ceiling, warm lighting and seating',
-        gallery: [{ type: 'video', src: '/media/3048abfa-5d10-4cc6-b61d-c3fd0e361f45.mp4', alt: 'Café Shariati — on-site installation and finished café project film', poster: '/images/work/cafe-shariati/cover-1280.webp' }],
+        gallery: [{ type: 'video', src: '/media/3048abfa-5d10-4cc6-b61d-c3fd0e361f45.mp4', alt: 'Emiru Cafe — on-site installation and finished café project film', poster: '/images/work/cafe-shariati/cover-1280.webp' }],
         hasLink: false,
       },
     ],
@@ -200,7 +191,7 @@ export const CONTACT_LINKS = [
   { label: 'EMAIL', mark: '@', markClassName: 'text-[13px]', action: 'START A PROJECT', detail: PROFILE.email, href: `mailto:${PROFILE.email}`, external: false, ariaLabel: `Start a project: email REDDPIXEL at ${PROFILE.email}.` },
   { label: 'LINKEDIN', mark: 'in', markClassName: 'text-[11px] font-black', action: 'CONNECT', detail: 'Professional profile', href: PROFILE.linkedin, external: true, ariaLabel: 'Connect on LinkedIn. Opens in a new tab.' },
   { label: 'TELEGRAM', mark: '➤', markClassName: '-rotate-[18deg] text-[13px]', action: 'MESSAGE', detail: '@ReddPixel', href: PROFILE.telegram, external: true, ariaLabel: 'Message REDDPIXEL on Telegram. Opens in a new tab.' },
-  ...(PROFILE.instagram ? [{ label: 'INSTAGRAM', mark: '↗', markClassName: '', action: 'FOLLOW', detail: `@${PROFILE.mediaIdentity}`, href: PROFILE.instagram, external: true, ariaLabel: 'Superintelliget on Instagram. Opens in a new tab.' }] : []),
+  ...(PROFILE.instagram ? [{ label: 'INSTAGRAM', mark: '↗', markClassName: '', action: 'FOLLOW', detail: `@${PROFILE.mediaIdentity}`, href: PROFILE.instagram, external: true, ariaLabel: `@${PROFILE.mediaIdentity} on Instagram. Opens in a new tab.` }] : []),
   ...(PROFILE.youtube ? [{ label: 'YOUTUBE', mark: '▶', markClassName: '', action: 'WATCH', detail: 'YouTube', href: PROFILE.youtube, external: true, ariaLabel: 'YouTube channel. Opens in a new tab.' }] : []),
 ]
 
@@ -213,13 +204,10 @@ export const SEO = {
 }
 
 export const ORACLE_DATA = {
-  person: PROFILE,
-  skills: SKILLS,
+  resume: { ...RESUME, url: new URL(CV_URL, SEO.url).href },
+  brand: PROFILE.brand,
   services: SERVICES,
-  experience: EXPERIENCES,
-  languages: LANGUAGES.map(({ name, level }) => ({ language: name, level })),
-  credentials: CERTIFICATES,
   projects: SHOWCASES.flatMap((category) => category.projects.map(({ name, desc, link }) => ({ name, description: desc, ...(link ? { link } : {}) }))),
-  contact: { email: PROFILE.email, linkedin: PROFILE.linkedin, telegram: PROFILE.telegram, instagram: PROFILE.instagram, youtube: PROFILE.youtube },
+  contact: { projectEmail: PROFILE.email, instagramHandle: `@${PROFILE.mediaIdentity}`, linkedin: PROFILE.linkedin, telegram: PROFILE.telegram, instagram: PROFILE.instagram, youtube: PROFILE.youtube },
   pricing: PROFILE.pricing,
 }
